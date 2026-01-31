@@ -34,6 +34,7 @@ class AudioProcessor:
 
     def load_audio_file(self, file_path):
         """Load an audio file using pydub."""
+        file_path = str(file_path)
         if file_path.endswith(".mp3"):
             return pydub.AudioSegment.from_mp3(file_path)
         elif file_path.endswith(".wav"):
@@ -44,7 +45,8 @@ class AudioProcessor:
             raise ValueError(f"Unsupported audio format for file: {file_path}")
 
     def normalize_volume(self, input_file_path, output_file_path):
-        """Normalize the volume of the given audio file within the specified bounds."""   
+        """Normalize the volume of the given audio file within the specified bounds."""
+        input_file_path = str(input_file_path)
         audio = self.load_audio_file(input_file_path)
         file_extension = Path(input_file_path).suffix.lower()[1:]  # Get extension without dot
         current_db = audio.dBFS
@@ -62,6 +64,7 @@ class AudioProcessor:
 
     def trim_silence(self, input_file_path, output_file_path, silence_thresh=-50.0, chunk_size=10):
         """Trim silence from the beginning and end of the audio file."""
+        input_file_path = str(input_file_path)
         audio = self.load_audio_file(input_file_path)
         file_extension = Path(input_file_path).suffix.lower()[1:]  # Get extension without dot
         trimmed_audio = pydub.effects.trim_silence(audio, silence_thresh=silence_thresh, chunk_size=chunk_size)
