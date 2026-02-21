@@ -19,11 +19,13 @@ class AudioProcessor:
     # parser.add_argument('--min-volume', type=float, default=-20.0, help='Minimum volume in dB')
     # parser.add_argument('--max-volume', type=float, default=-3.0, help='Maximum volume in dB')
 
+
     def __init__(self, input_directory, min_db=-20, max_db=-10, output_directory=None):
         self.input_directory = input_directory
         self.min_db = min_db
         self.max_db = max_db
         self.output_directory = output_directory if output_directory else input_directory
+
 
     def find_audio_files(self):
         """Find all audio files in the specified directory, recursively."""
@@ -31,6 +33,7 @@ class AudioProcessor:
         for ext in AUDIO_FORMATS:
             files.extend(Path(self.input_directory).glob(f"**/*{ext}"))
         return files
+
 
     def load_audio_file(self, file_path):
         """Load an audio file using pydub."""
@@ -43,6 +46,7 @@ class AudioProcessor:
             return pydub.AudioSegment.from_file(file_path, format="flac")
         else:
             raise ValueError(f"Unsupported audio format for file: {file_path}")
+
 
     def normalize_volume(self, input_file_path, output_file_path):
         """Normalize the volume of the given audio file within the specified bounds."""
@@ -62,13 +66,15 @@ class AudioProcessor:
         
         normalized_audio.export(output_file_path, format=file_extension)
 
-    def trim_silence(self, input_file_path, output_file_path, silence_thresh=-50.0, chunk_size=10):
+
+    def trim_silence(self, input_file_path, output_file_path, silence_thresh=-20.0, chunk_size=500):
         """Trim silence from the beginning and end of the audio file."""
         input_file_path = str(input_file_path)
         audio = self.load_audio_file(input_file_path)
         file_extension = Path(input_file_path).suffix.lower()[1:]  # Get extension without dot
-        trimmed_audio = pydub.effects.trim_silence(audio, silence_thresh=silence_thresh, chunk_size=chunk_size)
+        trimmed_audio = pydub.effects.strip_silence(audio, silence_len=chunk_size, silence_thresh=silence_thresh, padding=100)
         trimmed_audio.export(output_file_path, format=file_extension)
+    
     
     def process_all_files(self):
         """Process all audio files in the directory to normalize their volume."""
